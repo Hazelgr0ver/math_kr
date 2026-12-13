@@ -9,15 +9,17 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="js/data/idz.js"></script>
+  <script defer src="js/data/definite.js"></script>
   <script defer src="js/data/trainer.js"></script>
-  <script defer src="js/data/guide.js"></script>
-  <script defer src="js/lib/math-parser.js"></script>
-  <script defer src="js/answer-check.js"></script>
-  <script defer src="js/state.js"></script>
-  <script defer src="js/app.js"></script>
+  <script defer src="js/data/guide.js?v=2"></script>
+  <script defer src="js/lib/math-parser.js?v=2"></script>
+  <script defer src="js/answer-check.js?v=2"></script>
+  <script defer src="js/state.js?v=2"></script>
+  <script defer src="js/diagram.js"></script>
+  <script defer src="js/app.js?v=2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -46,9 +48,10 @@
     <div class="wrap top">
       <a class="brand" href="#idz"><img src="favicon.svg" width="38" height="38" alt="">Интеграл</a>
       <nav aria-label="Разделы">
-        <a href="#idz"><svg><use href="#notebook"/></svg>ИДЗ</a>
-        <a href="#trainer"><svg><use href="#workout"/></svg>Тренажёр</a>
-        <a href="#guide"><svg><use href="#book"/></svg>Справочник</a>
+        <a href="#idz" aria-label="ИДЗ. Неопределённый интеграл"><span class="integral-sign" aria-hidden="true">∫</span>Неопределённый</a>
+        <a href="#definite" aria-label="ИДЗ. Определённый интеграл"><span class="integral-sign limits" aria-hidden="true">∫</span>Определённый</a>
+        <a id="trainer-link" href="#trainer"><svg><use href="#workout"/></svg>Тренажёр</a>
+        <a id="guide-link" href="#guide"><svg><use href="#book"/></svg>Справочник</a>
       </nav>
       <div class="tools">
         <button id="favorites" aria-label="Избранное" title="Избранное"><svg><use href="#bookmark"/></svg><span>Избранное</span><b hidden></b></button>
@@ -63,6 +66,10 @@
       <h1>Неопределённый интеграл</h1>
       <p id="subtitle"></p>
     </div>
+    <div id="topic-switch" hidden>
+      <a href="#trainer">Неопределённый</a>
+      <a href="#trainer-definite">Определённый</a>
+    </div>
     <noscript>Для проверки ответов включите JavaScript в браузере.</noscript>
     <div id="practice">
       <div class="workspace">
@@ -74,17 +81,33 @@
               <button id="favorite" class="square" aria-label="Добавить в избранное"><svg><use href="#bookmark"/></svg></button>
             </div>
           </div>
+          <div id="prompt" hidden></div>
           <div id="equation" class="equation"></div>
+          <p id="note" hidden></p>
           <div id="hint" class="hint" hidden></div>
 
           <form id="answer-form" autocomplete="off">
             <div class="row field-caption">
-              <label for="answer">Ваш ответ</label>
+              <label for="answer" id="answer-label">Ваш ответ</label>
               <button type="button" class="link" id="input-help"><svg><use href="#help"/></svg>Как вводить?</button>
             </div>
-            <div class="entry">
-              <input id="answer" type="text" placeholder="Введите первообразную" spellcheck="false" maxlength="512" autocapitalize="off" autocorrect="off" enterkeyhint="done">
-              <span id="constant"></span>
+            <div id="fields">
+              <div class="entry">
+                <input id="answer" type="text" placeholder="Введите первообразную" spellcheck="false" maxlength="512" autocapitalize="off" autocorrect="off" enterkeyhint="done">
+                <span id="constant"></span>
+                <select id="unit" aria-label="Единица силы" hidden>
+                  <option value="Н">Н</option>
+                  <option value="кН">кН</option>
+                </select>
+              </div>
+              <span id="ineq" hidden>≤ I ≤</span>
+              <div class="entry" id="upper-field" hidden>
+                <input id="upper" aria-label="Верхняя оценка" placeholder="Верхняя оценка" spellcheck="false" maxlength="512" autocapitalize="off" autocorrect="off" enterkeyhint="done">
+              </div>
+            </div>
+            <div id="convergence" role="group" aria-labelledby="answer-label" hidden>
+              <button type="button" aria-pressed="false">Сходится</button>
+              <button type="button" aria-pressed="false">Расходится</button>
             </div>
             <div class="keyboard" id="keyboard" aria-label="Математические символы"></div>
             <div class="keyboard" id="extra-keys" hidden></div>

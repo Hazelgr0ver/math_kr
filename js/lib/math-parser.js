@@ -93,9 +93,11 @@ const compileExpression = (() => {
     }};
   }
 
-  return function compileExpression(input) {
+  return function compileExpression(input, {constantOnly=false}={}) {
     if (input.length > 512) throw Error('length');
+    if (constantOnly && /[+−–—-]\s*[cс]\s*$/i.test(input)) throw Error('constant');
     const tokens = tokenize(normalize(input));
+    if (constantOnly && tokens.includes('x')) throw Error('constant');
     let index=0;
     const peek = () => tokens[index];
     const take = () => tokens[index++];

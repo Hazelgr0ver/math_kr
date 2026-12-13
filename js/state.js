@@ -1,6 +1,8 @@
 const collections = {
-  idz: {title:'ИДЗ', description:'Индивидуальное домашнее задание', tasks:IDZ},
-  trainer: {title:'Тренажёр', description:'Тренажёр по методам интегрирования', tasks:TRAINER}
+  idz: {title:'ИДЗ по неопределённому интегралу', description:'Индивидуальное домашнее задание', tasks:IDZ},
+  definite: {title:'ИДЗ по определённому интегралу', description:'ИДЗ №10 · Вариант 20', tasks:DEFINITE},
+  trainer: {title:'Тренажёр по неопределённому интегралу', description:'Тренажёр по методам интегрирования', tasks:TRAINER},
+  'trainer-definite': {title:'Тренажёр по определённому интегралу', description:'Тренажёр по определённому интегралу', tasks:DEFINITE_TRAINER}
 };
 const storageKey = 'integral.practice.v1';
 function loadState() {
@@ -15,6 +17,8 @@ function loadState() {
         const a = data?.answers?.[i];
         return {
           draft: typeof a?.draft==='string' ? a.draft.slice(0,512) : '',
+          upper: typeof a?.upper==='string' ? a.upper.slice(0,512) : '',
+          unit: a?.unit==='кН' ? 'кН' : 'Н',
           solved: a?.solved===true,
           favorite: a?.favorite===true
         };

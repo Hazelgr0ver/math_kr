@@ -6,8 +6,28 @@ const CHECK_POINTS = [
   3.852, 4.549, 5.263, 6.491, 7.813, 9.361
 ].flatMap(x => [x, -x]);
 
-function checkAnswer(task, value) {
+// Для вычисленных интегралов принимаем точные выражения и округление до тысячных.
+function checkDefinite(task, value, upper, unit) {
+  if (task.kind==='convergence') {
+    return value===(task.expected ? 'Сходится' : 'Расходится') ? 'correct' : 'wrong';
+  }
+  const bounds = task.kind==='bounds';
+  const answers = bounds ? [value,upper] : [value];
+  if (answers.some(s => !s.trim())) return 'empty';
+  try {
+    const numbers = answers.map(s => compileExpression(s,{constantOnly:true}).at(0)[0]);
+    if (!numbers.every(Number.isFinite)) return 'syntax';
+    const divisor = task.force && unit==='кН' ? 1000 : 1;
+    const expected = bounds ? task.expected : [task.expected/divisor];
+    return numbers.every((n,i) => Math.abs(n-expected[i])<=.00050000001) ? 'correct' : 'wrong';
+  } catch {
+    return 'syntax';
+  }
+}
+
+function checkAnswer(task, value, upper='', unit='Н') {
   if (!value.trim()) return 'empty';
+  if (task.kind) return checkDefinite(task, value.trim(), upper, unit);
   let expression;
   try {
     expression = compileExpression(value);

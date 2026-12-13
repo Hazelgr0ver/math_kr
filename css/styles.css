@@ -542,3 +542,142 @@ code { background:var(--soft); border-radius:6px; padding:3px 6px; font-size:.94
 @media (prefers-reduced-motion:reduce) {
   * { transition:none !important }
 }
+
+/* Выбор темы и форматы ответов для определённых интегралов */
+nav { gap:clamp(16px,2vw,30px) }
+.integral-sign {
+  position:relative;
+  font:italic 26px/1 Georgia,serif;
+  width:18px;
+  text-align:center;
+}
+.limits::before,.limits::after { position:absolute; font:italic 11px/1 Georgia,serif }
+.limits::before { content:"b"; top:-1px; right:-3px }
+.limits::after { content:"a"; bottom:-1px; left:-3px }
+#topic-switch {
+  display:inline-flex;
+  border:1px solid var(--line);
+  padding:4px;
+  border-radius:14px;
+  margin-bottom:18px;
+  background:var(--surface);
+}
+#topic-switch a { border-radius:10px; padding:8px 18px; font-size:15px; color:var(--muted) }
+#topic-switch a[aria-current] { color:var(--accent); background:var(--tint) }
+#prompt { margin-top:14px; color:var(--body); line-height:1.55 }
+#prompt:not([hidden]) + .equation { min-height:156px; padding:18px 0 }
+#note,.solution-prompt { font-size:15px; color:var(--body); margin:0 0 16px }
+.numbers.numbered { grid-template-columns:repeat(6,minmax(0,1fr)) }
+.numbers.numbered button { aspect-ratio:auto; height:42px; font-variant-numeric:tabular-nums }
+.task-summary { min-width:0; flex:1; overflow-x:auto }
+.task-summary small { display:block; font-size:14px; margin-bottom:8px; color:var(--body); font-weight:500 }
+#dialog-content p+p { margin-top:12px }
+#fields,#convergence { display:flex; gap:12px; align-items:center }
+#fields .entry { flex:1; min-width:0 }
+#unit {
+  color:var(--accent);
+  font:inherit;
+  font-weight:600;
+  padding:8px;
+  border:none;
+  background-color:var(--tint);
+  border-radius:9px;
+  margin-right:10px;
+}
+#ineq { font-size:19px; font-family:Georgia,serif; color:var(--body); white-space:nowrap }
+#convergence button {
+  flex:1;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--body);
+  min-height:52px;
+}
+#convergence button::before {
+  content:"";
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  border:1.5px solid var(--faint);
+}
+#convergence button[aria-pressed=true] {
+  border-color:currentColor;
+  color:var(--accent);
+  background:var(--tint);
+}
+#convergence.correct button[aria-pressed=true] { color:var(--green); background:var(--green-bg) }
+#convergence.wrong button[aria-pressed=true] { color:var(--bad); background:var(--soft) }
+#convergence button[aria-pressed=true]::before { border-color:currentColor; background:radial-gradient(currentColor 40%,transparent 45%) }
+@media (max-width:1120px) {
+  nav a { font-size:15px; gap:6px; white-space:nowrap }
+  .top .tools { gap:14px }
+  #favorites span { display:none }
+  nav { gap:14px }
+}
+@media (min-width:761px) and (max-width:930px) {
+  nav { gap:12px }
+  nav a { font-size:14px }
+  nav svg:not(.katex svg), .integral-sign { display:none }
+  .top { gap:10px }
+  .numbers.numbered { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  .numbers.numbered button { font-size:14px }
+  #fields { gap:6px }
+  #fields input { padding-inline:10px }
+  #fields input::placeholder { font-size:14px }
+}
+@media (max-width:760px) {
+  nav { gap:4px; justify-content:space-between }
+  #favorites span { display:inline }
+  nav a { font-size:14px }
+  #prompt { font-size:15px }
+  .task-summary small { font-size:13px }
+  .solution-prompt,#note { font-size:14px }
+}
+@media (max-width:620px) {
+  nav { display:grid; grid-template-columns:1fr 1fr; height:auto; gap:0 6px }
+  nav a { min-height:39px; font-size:14px; padding:0; border-radius:9px }
+  nav a[aria-current] { background:var(--tint) }
+  nav a[aria-current]::after { display:none }
+  .top { padding-bottom:6px; gap:9px }
+  .integral-sign { font-size:23px }
+  .numbers.numbered { gap:6px }
+  .numbers.numbered button { height:38px; font-size:14px }
+  #fields { gap:7px }
+  #fields input { padding-inline:10px }
+  #fields input::placeholder { font-size:13px }
+  #ineq { font-size:15px }
+  #topic-switch { display:flex }
+  #topic-switch a { flex:1; font-size:14px; padding:7px 4px }
+  #convergence button { font-size:14px; gap:6px; min-height:46px }
+  #prompt:not([hidden]) + .equation { min-height:132px }
+  #unit { font-size:14px; margin-right:5px }
+}
+@media (max-width:399px) {
+  nav a { font-size:13px; gap:4px }
+  #topic-switch a { font-size:13px }
+  .integral-sign { width:14px; margin-right:3px }
+  .numbers.numbered { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  #fields input::placeholder { font-size:12px }
+  #fields input { padding-inline:7px }
+  #fields { gap:4px }
+  .heading h2 { font-size:16px }
+  .heading .done { padding:0 }
+  .heading .done svg:not(.katex svg) { width:16px; height:16px }
+}
+@media (max-width:370px) {
+  .top .tools #favorites span,.integral-sign { display:none }
+  nav a { font-size:13px }
+  #topic-switch a { font-size:12px }
+  #convergence button { font-size:13px }
+  #fields input::placeholder { font-size:11px }
+}
+
+.slice { margin:12px auto 0; max-width:415px; border-radius:12px; background:var(--surface); padding:10px 12px 4px }
+#hint .slice svg { display:block; width:100%; height:auto; max-height:190px; stroke:none; fill:var(--body); font-size:14px }
+.slice .axis { stroke:var(--faint); stroke-width:1 }
+.slice .rotation { stroke:var(--body); stroke-width:2; stroke-dasharray:6 4 }
+.slice polygon { fill:var(--accent); fill-opacity:.15; stroke:var(--accent); stroke-width:2 }
+.slice .cut { stroke:#f48239; stroke-width:4 }
+.slice figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px; padding-top:6px; color:var(--body) }
+.slice figcaption,.slice label { font-size:13px }
+#slice-range { display:block; width:100%; margin:0; padding:0; height:32px; accent-color:var(--primary); cursor:pointer }
+#slice-range:focus-visible { outline:2px solid var(--accent) !important }
