@@ -49,3 +49,47 @@ function checkAnswer(task, value, upper='', unit='Н') {
   }
   return !invalid && checked>=8 ? 'correct' : 'domain';
 }
+
+// У пропуска должно совпасть само значение (не производная).
+function stepTarget(item) {
+  if (!item.target) {
+    let variable='x', expression;
+    try {
+      expression = compileExpression(item.answer);
+    } catch (error) {
+      if (error.message!=='variable') throw error;
+      variable='t';
+      expression = compileExpression(item.answer,{variable});
+    }
+    item.target = {expression, variable, constantOnly:!expression.usesVariable};
+  }
+  return item.target;
+}
+
+function readStep(item,value) {
+  if (/[-+−–—]\s*[cс]\s*$/i.test(value) || value.includes('=')) throw Error('syntax');
+  return compileExpression(value, stepTarget(item));
+}
+
+function checkStep(item,value) {
+  if (!value.trim()) return 'empty';
+  const {expression,constantOnly} = stepTarget(item);
+  let input;
+  try { input=readStep(item,value); }
+  catch (error) { return error.message==='variable' ? 'variable' : 'syntax'; }
+  if (constantOnly) {
+    const n=input.at(0)[0];
+    if (!Number.isFinite(n)) return 'syntax';
+    return Math.abs(n-expression.at(0)[0])<=0.00050000001 ? 'correct' : 'wrong';
+  }
+  let matches=0;
+  for (const x of CHECK_POINTS) {
+    const expected=expression.at(x)[0];
+    if (!Number.isFinite(expected)) continue;
+    const actual=input.at(x)[0];
+    if (!Number.isFinite(actual)) return 'domain';
+    if (Math.abs(expected-actual)>1e-7*Math.max(1,Math.abs(expected))) return 'wrong';
+    matches++;
+  }
+  return matches>=8 ? 'correct' : 'domain';
+}

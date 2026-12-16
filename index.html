@@ -9,17 +9,19 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=3">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="js/data/idz.js"></script>
   <script defer src="js/data/definite.js"></script>
   <script defer src="js/data/trainer.js"></script>
   <script defer src="js/data/guide.js?v=2"></script>
-  <script defer src="js/lib/math-parser.js?v=2"></script>
-  <script defer src="js/answer-check.js?v=2"></script>
-  <script defer src="js/state.js?v=2"></script>
+  <script defer src="js/data/lessons.js"></script>
+  <script defer src="js/lib/math-parser.js?v=3"></script>
+  <script defer src="js/answer-check.js?v=3"></script>
+  <script defer src="js/state.js?v=3"></script>
   <script defer src="js/diagram.js"></script>
-  <script defer src="js/app.js?v=2"></script>
+  <script defer src="js/app.js?v=3"></script>
+  <script defer src="js/steps.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -84,6 +86,23 @@
           <div id="prompt" hidden></div>
           <div id="equation" class="equation"></div>
           <p id="note" hidden></p>
+          <div class="row method-row">
+            <div class="method" role="group" aria-label="Режим решения">
+              <button id="guided"><svg><use href="#steps"/></svg>По шагам</button>
+              <button id="direct">Без шагов</button>
+            </div>
+            <button id="step-back" class="link" hidden><svg><use href="#back"/></svg>На шаг назад</button>
+          </div>
+          <section id="walk" aria-label="Пошаговое решение" hidden>
+            <div class="row walk-top">
+              <b id="step-count"></b>
+              <button id="history" class="link">Мои шаги</button>
+            </div>
+            <div id="step-meter" aria-hidden="true"></div>
+            <div id="last-step" hidden></div>
+            <div id="step-question" aria-live="polite"></div>
+            <div id="step-formula"></div>
+          </section>
           <div id="hint" class="hint" hidden></div>
 
           <form id="answer-form" autocomplete="off">

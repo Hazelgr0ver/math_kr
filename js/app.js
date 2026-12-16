@@ -16,6 +16,8 @@ const current = () => state[mode].current;
 const tasks = () => collections[mode].tasks;
 const task = () => tasks()[current()];
 const record = () => state[mode].answers[current()];
+const lesson = () => LESSONS[mode][taskNumber(task(),current())];
+const step = () => state.guided ? lesson().items[record().step] : null;
 
 function label(button, text) {
   button.setAttribute('aria-label', text);
@@ -59,7 +61,7 @@ function updateProgress() {
   $('#number').innerHTML = `Задание №${taskNumber(task(),current())}` + (record().solved ? `<span class="done" title="Решено" aria-label="Решено">${icon('check')}</span>` : '');
   $('#numbers').classList.toggle('numbered',mode==='definite');
   $('#numbers').innerHTML = answers.map((a,i) => `
-    <button class="${a.solved?'solved':''} ${a.favorite?'marked':''}" data-index="${i}"
+    <button class="${a.solved?'solved':a.step?'started':''} ${a.favorite?'marked':''}" data-index="${i}"
       aria-current="${i===current()}" aria-label="Задание ${taskNumber(tasks()[i],i)}${a.solved?', решено':''}${a.favorite?', в избранном':''}">${taskNumber(tasks()[i],i)}</button>`).join('');
   $('#prev').disabled = current()===0;
   $('#next-task').disabled = current()===answers.length-1;
@@ -72,14 +74,16 @@ function toggleHint(open) {
 $('#hint-toggle').onclick = () => toggleHint($('#hint').hidden);
 
 function showFields() {
-  const {kind,prompt,note,force} = task();
+  const {prompt,note} = task();
+  const item = step();
+  const {kind,force} = item ? {} : task();
   const bounds = kind==='bounds';
   const choice = kind==='convergence';
   $('#prompt').hidden = !prompt;
   $('#prompt').innerHTML = richText(prompt || '');
   $('#note').hidden = !note;
   $('#note').innerHTML = richText(note || '');
-  $('#answer-label').textContent = bounds ? 'Границы интеграла' : choice ? 'Ваш вывод' : 'Ваш ответ';
+  $('#answer-label').textContent = item ? 'Вместо пропуска' : bounds ? 'Границы интеграла' : choice ? 'Ваш вывод' : state.guided ? 'Итоговый ответ' : 'Ваш ответ';
   $('#answer-label').htmlFor = choice ? '' : 'answer';
   $('#input-help').hidden = choice;
   $('#fields').hidden = choice;
@@ -90,6 +94,10 @@ function showFields() {
   $('#unit').value = record().unit;
   upper.value = record().upper;
   input.placeholder = bounds ? 'Нижняя оценка' : kind ? 'Введите число или выражение' : 'Введите первообразную';
+  if (item) {
+    const target = stepTarget(item);
+    input.placeholder = target.constantOnly ? 'Введите число или дробь' : 'Введите выражение с '+target.variable;
+  }
   input.setAttribute('aria-label',bounds ? 'Нижняя оценка' : 'Ваш ответ');
   activeInput = input;
   updateChoices();
@@ -105,9 +113,9 @@ function showTask() {
   updateProgress();
   updateFavorites();
   $('#equation').innerHTML = math(task().question,true);
-  $('#hint').innerHTML = richText(task().hint);
+  showWalk();
   if (mode==='definite') addDiagram($('#hint'),task().number);
-  input.value = record().draft;
+  input.value = step() ? record().entries[record().step] || '' : record().draft;
   showFields();
   $('#extra-keys').hidden = true;
   $('#expand').setAttribute('aria-expanded',false);
@@ -121,6 +129,14 @@ function fitEquation() {
   const eq = $('#equation');
   if (!eq.clientWidth) return;
   const formula = eq.querySelector('.katex');
+  const prompt = $('#step-formula');
+  if (prompt.clientWidth && !$('#walk').hidden) {
+    prompt.style.removeProperty('font-size');
+    const size = parseFloat(getComputedStyle(prompt).fontSize);
+    if (prompt.scrollWidth>prompt.clientWidth) {
+      prompt.style.fontSize = Math.max(13,size*(prompt.clientWidth-24)/prompt.scrollWidth)+'px';
+    }
+  }
   eq.style.removeProperty('font-size');
   if (formula.scrollWidth > eq.clientWidth) {
     const scale = (eq.clientWidth-12)/formula.scrollWidth;
@@ -162,7 +178,6 @@ function showPage() {
     const form = new Intl.PluralRules('ru').select(count);
     const noun = {one:'задача',few:'задачи',many:'задач'}[form];
     $('#subtitle').innerHTML = `${collections[mode].description}<i></i>${count} ${noun}`;
-    buildKeyboard(definite);
     showTask();
   }
   window.scrollTo(0,0);
@@ -206,11 +221,15 @@ const extra = [
 function renderKeys(list) {
   return list.map(([formula,insert,title]) => `<button type="button" title="${title}" aria-label="${title}" data-insert="${insert}">${math(formula)}</button>`).join('');
 }
-function buildKeyboard(definite) {
-  const main = definite ? [extra[2], keys[1], keys[0], keys[2], keys[3], keys[4], keys[5], extra[7], extra[1]] : keys;
+function buildKeyboard(definite,variable) {
+  const main = definite ? [extra[2], keys[1], keys[0], keys[2], keys[3], keys[4], keys[5], extra[7], extra[1]] : keys.slice();
   const more = definite ? [keys[6],keys[7],keys[8],extra[3],extra[4],extra[5],extra[6],['e','e','Число e'],extra[8],extra[9]] : extra;
+  if (variable) {
+    main.unshift([variable,variable,'Переменная '+variable]);
+  }
+  if (main.length>9) main.pop();
   $('#keyboard').innerHTML = renderKeys(main)+`<button type="button" id="expand" aria-label="Ещё символы" aria-controls="extra-keys" aria-expanded="false">${icon('more')}</button>`;
-  $('#extra-keys').innerHTML = renderKeys(more);
+  $('#extra-keys').innerHTML = renderKeys(variable ? [keys[8],...more.slice(1)] : more);
   $('#expand').onclick = () => {
     $('#extra-keys').hidden = !$('#extra-keys').hidden;
     $('#expand').setAttribute('aria-expanded',!$('#extra-keys').hidden);
@@ -227,7 +246,10 @@ $('#answer-form').addEventListener('click', e => {
   let replacement = template.replace('@',selected);
   if (template==='^(@)') {
     if (selected) replacement = '('+selected+')^()';
-    else if (!start || /[-+*/^(]$/.test(field.value.slice(0,start))) replacement = task().kind ? '()^()' : 'x^()';
+    else if (!start || /[-+*/^(]$/.test(field.value.slice(0,start))) {
+      const base = step() ? (stepTarget(step()).constantOnly ? '()' : stepTarget(step()).variable) : task().kind ? '()' : 'x';
+      replacement = base+'^()';
+    }
   }
   if (field.value.length-end+start+replacement.length>field.maxLength) return;
   const hole = replacement.indexOf('()');
@@ -241,6 +263,16 @@ $('#answer-form').addEventListener('click', e => {
 function preview() {
   const box = $('#preview');
   box.hidden = true;
+  if (step()) {
+    $('#constant').hidden = true;
+    try {
+      if (input.value.trim()) {
+        box.innerHTML = math(readStep(step(),input.value).tex,true);
+        box.hidden = false;
+      }
+    } catch {}
+    return;
+  }
   const {kind} = task();
   $('#constant').hidden = !!kind || /[+−-]\s*[cс]\s*$/i.test(input.value);
   if (kind==='convergence') return;
@@ -263,9 +295,12 @@ function clearFeedback() {
   for (const field of [input,upper]) field.removeAttribute('aria-invalid');
 }
 function draftChanged() {
-  record().draft = input.value;
-  record().upper = upper.value;
-  record().unit = $('#unit').value;
+  if (step()) record().entries[record().step] = input.value;
+  else {
+    record().draft = input.value;
+    record().upper = upper.value;
+    record().unit = $('#unit').value;
+  }
   saveState();
   clearFeedback();
   preview();
@@ -301,6 +336,7 @@ function feedbackText(kind,result) {
 $('#answer-form').onsubmit = e => {
   e.preventDefault();
   clearFeedback();
+  if (step()) return submitStep();
   const {kind} = task();
   const result = checkAnswer(task(),input.value,upper.value,$('#unit').value);
   const correct = result==='correct';
@@ -366,10 +402,16 @@ $('#favorites').onclick = () => {
 $('#solution').onclick = () => {
   const p = task();
   const answer = p.kind==='convergence' ? p.answer : math(p.answer+(p.kind ? '' : '+C'),true);
+  const detailed = lesson().items.map(item => `<li>${richText(item.question)}
+    ${stepLine(item,true)}<small>${richText(item.hint)}</small></li>`).join('');
+  const overview = p.steps.map(s => `<li>${richText(s)}</li>`).join('');
   openDialog(`Решение задания №${taskNumber(p,current())}`,`
     ${p.prompt ? `<p class="solution-prompt">${richText(p.prompt)}</p>` : ''}
     <div class="worked">${math(task().question,true)}</div>
-    <ol>${task().steps.map(s => `<li>${richText(s)}</li>`).join('')}</ol>
+    <ol class="solution-list">${state.guided ? detailed : overview}</ol>
+    ${state.guided ? `<p class="solution-prompt">${richText(lesson().summary)}</p>` : ''}
+    <details class="other-solution"><summary>${state.guided ? 'Краткое решение' : 'Все вычисления по шагам'}</summary>
+      <ol class="solution-list">${state.guided ? overview : detailed}</ol></details>
     <details class="result"><summary>Показать ответ</summary>${answer}</details>`);
   const result = $('.result');
   result.ontoggle = () => {
@@ -378,6 +420,14 @@ $('#solution').onclick = () => {
   };
 };
 $('#input-help').onclick = () => {
+  if (step()) {
+    const {constantOnly,variable} = stepTarget(step());
+    openDialog('Как заполнить пропуск',`
+      <p>Введи только то, что должно стоять в рамке с вопросом. Знак равенства и постоянная не нужны.</p>
+      <p>${constantOnly ? 'Здесь нужно число. Подойдут дроби, выражения и десятичные числа с точкой или запятой. Округляй до тысячных или точнее.' : 'В этом шаге используй переменную <code>'+variable+'</code>. Степень записывай через ^, например <code>'+variable+'^(2/3)</code>.'}</p>
+      <p>Для дроби используй <code>1/2</code>, для корня <code>sqrt(3)</code>, для числа π — <code>pi</code>. Сложный знаменатель заключи в скобки.</p>`);
+    return;
+  }
   if (task().kind) {
     const specific = task().kind==='bounds' ? 'Укажи нижнюю оценку слева, верхнюю справа. Используй минимум и максимум функции на всём отрезке и умножь их на его длину.' :
       task().force ? 'Выбери единицу измерения справа от поля. Введи только число или выражение в выбранных единицах.' :
@@ -409,6 +459,8 @@ $('#reset-progress').onclick = () => {
       a.draft = '';
       a.upper = '';
       a.unit = 'Н';
+      a.step = 0;
+      a.entries = [];
     }
     selectTask(0);
   };
@@ -416,6 +468,8 @@ $('#reset-progress').onclick = () => {
 
 window.addEventListener('hashchange',showPage);
 window.addEventListener('resize',fitEquation);
-applyTheme();
-showPage();
-document.fonts.ready.then(fitEquation);
+document.addEventListener('DOMContentLoaded',()=>{
+  applyTheme();
+  showPage();
+  document.fonts.ready.then(fitEquation);
+});

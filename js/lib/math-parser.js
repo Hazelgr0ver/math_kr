@@ -14,7 +14,7 @@ const compileExpression = (() => {
     atanh: [Math.atanh, x => 1/(1-x*x)],
     sinh: [Math.sinh, Math.cosh], cosh: [Math.cosh, Math.sinh]
   };
-  const names = [...Object.keys(functions), 'pi', 'x', 'e'].sort((a,b) => b.length-a.length);
+  const names = [...Object.keys(functions), 'pi', 'x', 't', 'e'].sort((a,b) => b.length-a.length);
 
   function normalize(value) {
     return value.trim().toLowerCase().replace(/\s/g,'')
@@ -93,11 +93,11 @@ const compileExpression = (() => {
     }};
   }
 
-  return function compileExpression(input, {constantOnly=false}={}) {
+  return function compileExpression(input, {constantOnly=false, variable='x'}={}) {
     if (input.length > 512) throw Error('length');
     if (constantOnly && /[+−–—-]\s*[cс]\s*$/i.test(input)) throw Error('constant');
     const tokens = tokenize(normalize(input));
-    if (constantOnly && tokens.includes('x')) throw Error('constant');
+    if (tokens.some(t => (t==='x' || t==='t') && (constantOnly || t!==variable))) throw Error('variable');
     let index=0;
     const peek = () => tokens[index];
     const take = () => tokens[index++];
@@ -140,7 +140,7 @@ const compileExpression = (() => {
         const a = group();
         return {tex:`\\left(${a.tex}\\right)`, at:a.at};
       }
-      if (t==='x') return {tex:'x', at:x => [x,1]};
+      if (t===variable) return {tex:variable, at:x => [x,1]};
       if (t==='e' || t==='pi' || /^[\d.]/.test(t)) {
         const value = t==='e' ? E : t==='pi' ? PI : Number(t);
         return {tex:t==='pi' ? '\\pi' : t, at:() => [value,0]};
@@ -153,13 +153,13 @@ const compileExpression = (() => {
       else {
         const coefficient = /^[\d.]/.test(peek());
         arg = power();
-        if (coefficient && peek()==='x') arg = binary(arg,'implicit',power());
+        if (coefficient && peek()===variable) arg = binary(arg,'implicit',power());
       }
       const fn = call(t,arg);
       return exponent ? binary(fn,'^',exponent) : fn;
     }
     const root = expression();
     if (peek()) throw Error('tail');
-    return root;
+    return {...root, usesVariable:tokens.includes(variable)};
   };
 })();
