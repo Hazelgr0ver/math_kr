@@ -7,6 +7,7 @@ function stepLine(item, filled) {
 }
 
 function showWalk() {
+  toggleWhy(false);
   const {guided} = state;
   const {items,summary} = lesson();
   const index = record().step;
@@ -23,7 +24,7 @@ function showWalk() {
   $('#solution').innerHTML = icon('steps')+(item ? 'Весь разбор' : 'Решение');
   if (guided) {
     $('.heading .tools').prepend($('#history'));
-    $('.walk-top').append(hint);
+    $('.walk-help').append(hint);
   } else {
     $('.heading .tools').prepend(hint);
   }
@@ -79,7 +80,7 @@ $('#history').onclick = () => {
     ${rows.map((item,i)=>`<div class="history-line">
       <button class="link" data-step="${i}">Шаг ${i+1} ${icon('reset')}</button>
       <p>${richText(item.question)}</p>${stepLine(item,true)}
-      <small>${richText(item.hint)}</small>
+      <small>${richText(item.hint)}</small>${whyDetails(i)}
     </div>`).join('')}`);
 };
 content.addEventListener('click',e=>{

@@ -68,6 +68,7 @@ function updateProgress() {
 }
 
 function toggleHint(open) {
+  if (open) toggleWhy(false);
   $('#hint-toggle').setAttribute('aria-expanded',open);
   $('#hint').hidden = !open;
 }
@@ -402,8 +403,8 @@ $('#favorites').onclick = () => {
 $('#solution').onclick = () => {
   const p = task();
   const answer = p.kind==='convergence' ? p.answer : math(p.answer+(p.kind ? '' : '+C'),true);
-  const detailed = lesson().items.map(item => `<li>${richText(item.question)}
-    ${stepLine(item,true)}<small>${richText(item.hint)}</small></li>`).join('');
+  const detailed = lesson().items.map((item,i) => `<li>${richText(item.question)}
+    ${stepLine(item,true)}<small>${richText(item.hint)}</small>${whyDetails(i)}</li>`).join('');
   const overview = p.steps.map(s => `<li>${richText(s)}</li>`).join('');
   openDialog(`Решение задания №${taskNumber(p,current())}`,`
     ${p.prompt ? `<p class="solution-prompt">${richText(p.prompt)}</p>` : ''}
@@ -412,6 +413,7 @@ $('#solution').onclick = () => {
     ${state.guided ? `<p class="solution-prompt">${richText(lesson().summary)}</p>` : ''}
     <details class="other-solution"><summary>${state.guided ? 'Краткое решение' : 'Все вычисления по шагам'}</summary>
       <ol class="solution-list">${state.guided ? overview : detailed}</ol></details>
+    ${whyDetails(lesson().items.length,'Как собрать итоговый ответ?')}
     <details class="result"><summary>Показать ответ</summary>${answer}</details>`);
   const result = $('.result');
   result.ontoggle = () => {

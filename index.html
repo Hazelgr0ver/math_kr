@@ -9,19 +9,22 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="js/data/idz.js"></script>
   <script defer src="js/data/definite.js"></script>
   <script defer src="js/data/trainer.js"></script>
   <script defer src="js/data/guide.js?v=2"></script>
   <script defer src="js/data/lessons.js"></script>
+  <script defer src="js/data/reasons.js"></script>
+  <script defer src="js/data/paths.js"></script>
   <script defer src="js/lib/math-parser.js?v=3"></script>
   <script defer src="js/answer-check.js?v=3"></script>
   <script defer src="js/state.js?v=3"></script>
   <script defer src="js/diagram.js"></script>
-  <script defer src="js/app.js?v=3"></script>
-  <script defer src="js/steps.js"></script>
+  <script defer src="js/app.js?v=4"></script>
+  <script defer src="js/explain.js"></script>
+  <script defer src="js/steps.js?v=4"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -97,11 +100,15 @@
             <div class="row walk-top">
               <b id="step-count"></b>
               <button id="history" class="link">Мои шаги</button>
+              <div class="walk-help">
+                <button id="why-toggle" aria-expanded="false" aria-controls="why"><svg aria-hidden="true"><use href="#book"/></svg>Почему так?</button>
+              </div>
             </div>
             <div id="step-meter" aria-hidden="true"></div>
             <div id="last-step" hidden></div>
             <div id="step-question" aria-live="polite"></div>
             <div id="step-formula"></div>
+            <section id="why" aria-label="Объяснение шага" hidden></section>
           </section>
           <div id="hint" class="hint" hidden></div>
 
