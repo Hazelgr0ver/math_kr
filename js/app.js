@@ -168,10 +168,7 @@ function showPage() {
   });
   if (guide) {
     $('#subtitle').textContent = 'Справочник по формулам и методам интегрирования';
-    const sections = definite ? DEFINITE_GUIDE : GUIDE;
-    $('#guide').innerHTML = sections.map(([title,lines],i) =>
-      `<details class="card" ${i<2?'open':''}><summary>${title}</summary>${lines.map(l => `<p>${richText(l)}</p>`).join('')}</details>`
-    ).join('');
+    renderGuide(definite);
     updateFavorites();
   } else {
     mode = page;
@@ -475,3 +472,84 @@ document.addEventListener('DOMContentLoaded',()=>{
   showPage();
   document.fonts.ready.then(fitEquation);
 });
+
+function guideKey(value) {
+  return value.toLowerCase().replaceAll('ё','е').replace(/\\(displaystyle|left|right|operatorname)/g,'')
+    .replace(/\\t?frac\s*(?:\{([^{}]+)\}|([a-z0-9]))\s*(?:\{([^{}]+)\}|([a-z0-9]))/g,
+      (_,a,b,c,d) => (a||b)+'/'+(c||d))
+    .replaceAll('²','2').replaceAll('³','3').replaceAll('tan','tg').replaceAll('cot','ctg')
+    .replaceAll('π','pi').replaceAll('√','sqrt').replaceAll('∫','int')
+    .replace(/[\s\\{}()$^~,]/g,'');
+}
+
+function renderGuide(definite) {
+  const root = $('#guide');
+  root.innerHTML = `<div class="guide-tools">
+    <input type="search" aria-label="Поиск по всем формулам" placeholder="Поиск по всем формулам">
+    <button class="secondary">Раскрыть всё</button>
+    <small role="status"></small></div>`;
+  const search = root.querySelector('input');
+  const status = root.querySelector('small');
+  const toggle = root.querySelector('button');
+  const topics = definite ? [DEFINITE_GUIDE, BASICS, GUIDE] : [GUIDE, BASICS, DEFINITE_GUIDE];
+  const groups = topics.flatMap((topic,index) => topic.map(([title,lines]) => {
+    const box = document.createElement('details');
+    box.className = 'card';
+    box.innerHTML = `<summary>${title} <small>${lines.length}</small></summary><div class="formula-grid"></div>`;
+    const grid = box.lastElementChild;
+    const count = box.querySelector('small');
+    const cards = lines.map(line => {
+      const [name,rule,why,example] = line.split('~');
+      const article = document.createElement('article');
+      grid.append(article);
+      return {
+        key:guideKey(title+' '+line+' '+rule.replaceAll('dx','1')), article,
+        show() {
+          if (!article.hasChildNodes()) article.innerHTML = `<h3>${name}</h3>
+            <p class="formula-rule">${richText(rule)}</p><p>${richText(why)}</p>
+            <small>Пример</small><p>${richText(example)}</p>`;
+        }
+      };
+    });
+    function populate() {
+      if (box.open) for (const card of cards) if (!card.article.hidden) card.show();
+    }
+    box.ontoggle = populate;
+    root.append(box);
+    return {box,cards,count,populate,extra:index===2};
+  }));
+  function syncButton() {
+    toggle.textContent = groups.some(g => !g.box.hidden && !g.box.open) ? 'Раскрыть всё' : 'Свернуть всё';
+  }
+  function filter() {
+    const words = search.value.trim().split(/\s+/).map(guideKey).filter(Boolean);
+    let total = 0;
+    for (const group of groups) {
+      let n = 0;
+      for (const card of group.cards) {
+        card.article.hidden = words.length ? !words.every(w => card.key.includes(w)) : group.extra;
+        if (!card.article.hidden) n++;
+      }
+      group.count.textContent = n;
+      group.box.hidden = !n;
+      group.box.open = !!n && (!!words.length || group===groups[0]);
+      group.populate();
+      total += n;
+    }
+    status.textContent = !total ? 'Совпадений нет. Попробуй «корень» или «sin».'
+      : words.length ? 'Найдено в обоих разделах · '+total : 'Поиск по обоим разделам · например, «по частям» или «cos»';
+    toggle.disabled = !total;
+    syncButton();
+  }
+  toggle.onclick = () => {
+    const open = groups.some(g => !g.box.hidden && !g.box.open);
+    for (const group of groups) if (!group.box.hidden) {
+      group.box.open = open;
+      group.populate();
+    }
+    syncButton();
+  };
+  for (const group of groups) group.box.addEventListener('toggle',syncButton);
+  search.oninput = filter;
+  filter();
+}

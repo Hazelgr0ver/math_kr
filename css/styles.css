@@ -809,3 +809,30 @@ nav { gap:clamp(16px,2vw,30px) }
   .walk-help { width:100% }
   #why-toggle,.walk-help #hint-toggle { flex:1; font-size:13px }
 }
+
+/* Справочник */
+#guide { grid-template-columns:minmax(0,1fr) }
+.guide-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 12px; align-items:center }
+.guide-tools input { width:100%; background:var(--surface); height:48px; border:1px solid var(--border); border-radius:14px }
+.guide-tools input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--tint) }
+.guide-tools small { grid-column:1/-1; color:var(--body) }
+#guide summary small { font-size:13px; font-weight:600; color:var(--accent); background:var(--tint); border-radius:12px; padding:2px 8px; margin-left:5px }
+.formula-grid { margin-top:18px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.formula-grid article { min-width:0; border:1px solid var(--line); padding:18px; border-radius:16px }
+.formula-grid h3 { font-size:17px; font-weight:600; color:var(--text); margin:0 }
+#guide .formula-grid p { margin:7px 0 0; font-size:15px; line-height:1.55; color:var(--body) }
+#guide .formula-grid .formula-rule { background:var(--soft); padding:14px 12px; color:var(--text); border-radius:10px; margin-top:12px }
+.formula-grid small { display:block; font-size:13px; font-weight:600; color:var(--accent); margin-top:12px }
+.formula-grid .katex { font-size:1.1em }
+.formula-grid .katex-html { white-space:normal; line-height:1.95 }
+.formula-grid .katex .arraycolsep { width:.22em !important }
+@media(max-width:850px) {
+  .formula-grid { grid-template-columns:minmax(0,1fr); gap:10px }
+}
+@media(max-width:560px) {
+  .guide-tools { gap:8px; grid-template-columns:minmax(0,1fr) }
+  .guide-tools button { grid-row:3; height:36px; justify-self:start }
+  .guide-tools small { font-size:12px }
+  .formula-grid article { padding:14px 0 0; border:0; border-top:1px solid var(--line); border-radius:0 }
+  #guide .formula-grid p { font-size:14px }
+}
