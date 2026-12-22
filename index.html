@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="js/data/idz.js"></script>
   <script defer src="js/data/definite.js"></script>
@@ -22,7 +22,8 @@
   <script defer src="js/answer-check.js?v=3"></script>
   <script defer src="js/state.js?v=3"></script>
   <script defer src="js/diagram.js"></script>
-  <script defer src="js/app.js?v=5"></script>
+  <script defer src="js/data/notebook.js"></script>
+  <script defer src="js/app.js?v=6"></script>
   <script defer src="js/explain.js"></script>
   <script defer src="js/steps.js?v=4"></script>
 </head>
@@ -57,6 +58,7 @@
         <a href="#definite" aria-label="ИДЗ. Определённый интеграл"><span class="integral-sign limits" aria-hidden="true">∫</span>Определённый</a>
         <a id="trainer-link" href="#trainer"><svg><use href="#workout"/></svg>Тренажёр</a>
         <a id="guide-link" href="#guide"><svg><use href="#book"/></svg>Справочник</a>
+        <a id="solutions-link" href="#solutions"><svg><use href="#steps"/></svg>Решения</a>
       </nav>
       <div class="tools">
         <button id="favorites" aria-label="Избранное" title="Избранное"><svg><use href="#bookmark"/></svg><span>Избранное</span><b hidden></b></button>
@@ -175,6 +177,19 @@
       </footer>
     </div>
     <section id="guide" hidden></section>
+    <section id="notebook-page" hidden>
+      <div class="paper-tools">
+        <select id="paper-bank" aria-label="Набор заданий"></select>
+        <div class="pager">
+          <button class="secondary square" id="paper-prev" aria-label="Предыдущее решение"><svg><use href="#back"/></svg></button>
+          <select id="paper-number" aria-label="Номер задания"></select>
+          <button class="secondary square" id="paper-next" aria-label="Следующее решение"><svg><use href="#next"/></svg></button>
+        </div>
+        <button class="secondary" id="paper-print">Печать / PDF</button>
+      </div>
+      <article class="card paper" aria-live="polite"></article>
+      <button class="link" id="paper-practice">Решить самостоятельно <svg><use href="#next"/></svg></button>
+    </section>
   </main>
 
   <dialog aria-labelledby="dialog-title">

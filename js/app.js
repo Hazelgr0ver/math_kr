@@ -10,7 +10,6 @@ const input = $('#answer');
 const upper = $('#upper');
 let activeInput = input;
 const taskNumber = (p,i) => p.number ?? i+1;
-const isGuide = () => !$('#guide').hidden;
 let mode = 'idz';
 const current = () => state[mode].current;
 const tasks = () => collections[mode].tasks;
@@ -111,6 +110,7 @@ function updateChoices() {
 }
 
 function showTask() {
+  $('#solutions-link').href = solutionHash(mode,current());
   updateProgress();
   updateFavorites();
   $('#equation').innerHTML = math(task().question,true);
@@ -145,28 +145,80 @@ function fitEquation() {
   }
 }
 
+function solutionHash(bank,index) {
+  return '#solutions/'+bank+'/'+taskNumber(collections[bank].tasks[index],index);
+}
+
+function showNotebook(bank,number) {
+  const {tasks:list,title} = collections[bank];
+  const found = list.findIndex((p,i) => String(taskNumber(p,i))===number);
+  const index = found<0 ? state[bank].current : found;
+  const p = list[index];
+  const id = taskNumber(p,index);
+  const rows = NOTEBOOK[bank][id];
+  const go = i => { location.hash = solutionHash(bank,i); };
+  const banks = $('#paper-bank');
+  const numbers = $('#paper-number');
+  banks.replaceChildren(...Object.entries(collections).map(([key,c]) => new Option(c.title,key)));
+  banks.value = bank;
+  banks.onchange = () => { location.hash = solutionHash(banks.value,state[banks.value].current); };
+  numbers.replaceChildren(...list.map((q,i) => new Option('№ '+taskNumber(q,i),i)));
+  numbers.value = index;
+  numbers.onchange = () => go(+numbers.value);
+  $('#paper-prev').disabled = index===0;
+  $('#paper-next').disabled = index===list.length-1;
+  $('#paper-prev').onclick = () => go(index-1);
+  $('#paper-next').onclick = () => go(index+1);
+  $('#paper-practice').onclick = () => selectTask(index,bank);
+  $('#paper-print').onclick = () => window.print();
+  $('#solutions-link').href = solutionHash(bank,index);
+  const caption = bank==='definite' ? 'ИДЗ №10 · Вариант 20' : title;
+  document.title = caption+' · Решение №'+id;
+  $('#subtitle').textContent = 'Условие, вычисления по пунктам и ответ';
+  const integral = p.question.startsWith('\\int');
+  const answer = p.kind==='convergence' ? p.answer : math(p.answer+(p.kind ? '' : '+C'),true);
+  $('.paper').innerHTML = `
+    <small>${caption}</small>
+    <h2>Задание №${id}</h2>
+    ${p.prompt ? '<p>'+richText(p.prompt)+'</p>' : ''}
+    ${p.note ? '<p>'+richText(p.note)+'</p>' : ''}
+    <div class="paper-question">${math((integral?'I=':'')+p.question,true)}</div>
+    <h3>Решение</h3>
+    <ol>${rows.map(row => '<li>'+math(row,true)+'</li>').join('')}</ol>
+    <div class="paper-answer"><h3>Ответ</h3>${answer}</div>`;
+}
+
 function showPage() {
   const hash = location.hash.slice(1);
-  const page = Object.hasOwn(collections,hash) || ['guide','guide-definite'].includes(hash) ? hash : 'idz';
+  const [route,key,number] = hash.split('/');
+  const notebook = route==='solutions';
+  const page = notebook ? (Object.hasOwn(collections,key) ? key : 'idz')
+    : Object.hasOwn(collections,hash) || ['guide','guide-definite'].includes(hash) ? hash : 'idz';
   const guide = page.startsWith('guide');
   const trainer = page.startsWith('trainer');
   const definite = page.endsWith('definite');
   const title = definite ? 'Определённый интеграл' : 'Неопределённый интеграл';
   document.title = title+' — '+(guide ? 'Справочник' : trainer ? 'Тренажёр' : 'ИДЗ');
-  $('h1').textContent = title;
-  $('#practice').hidden = guide;
+  $('h1').textContent = notebook ? 'Решения для тетради' : title;
+  $('#practice').hidden = guide || notebook;
+  $('#notebook-page').hidden = !notebook;
   $('#guide').hidden = !guide;
-  $('#topic-switch').hidden = !(guide || trainer);
+  $('#topic-switch').hidden = notebook || !(guide || trainer);
   const base = guide ? '#guide' : '#trainer';
   $('#topic-switch a:first-child').href = base;
   $('#topic-switch a:last-child').href = base+'-definite';
   $('#trainer-link').href = definite ? '#trainer-definite' : '#trainer';
   $('#guide-link').href = definite ? '#guide-definite' : '#guide';
   document.querySelectorAll('nav a, #topic-switch a').forEach(a => {
-    if (a.hash==='#'+page) a.setAttribute('aria-current','page');
+    if (notebook ? a.id==='solutions-link' : a.hash==='#'+page) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
-  if (guide) {
+  if (notebook) {
+    showNotebook(page,number);
+    updateFavorites();
+  } else if (guide) {
+    const bank = definite ? 'definite' : 'idz';
+    $('#solutions-link').href = solutionHash(bank,state[bank].current);
     $('#subtitle').textContent = 'Справочник по формулам и методам интегрирования';
     renderGuide(definite);
     updateFavorites();
@@ -186,7 +238,7 @@ function selectTask(index, section=mode) {
   state[section].current = index;
   saveState();
   if (dialog.open) dialog.close();
-  if (mode!==section || isGuide()) {
+  if (mode!==section || $('#practice').hidden) {
     location.hash = section;
   } else {
     showTask();
@@ -404,6 +456,7 @@ $('#solution').onclick = () => {
     ${stepLine(item,true)}<small>${richText(item.hint)}</small>${whyDetails(i)}</li>`).join('');
   const overview = p.steps.map(s => `<li>${richText(s)}</li>`).join('');
   openDialog(`Решение задания №${taskNumber(p,current())}`,`
+    <a class="link" id="paper-shortcut" href="${solutionHash(mode,current())}">${icon('steps')} Запись для тетради с ответом</a>
     ${p.prompt ? `<p class="solution-prompt">${richText(p.prompt)}</p>` : ''}
     <div class="worked">${math(task().question,true)}</div>
     <ol class="solution-list">${state.guided ? detailed : overview}</ol>
@@ -412,6 +465,7 @@ $('#solution').onclick = () => {
       <ol class="solution-list">${state.guided ? overview : detailed}</ol></details>
     ${whyDetails(lesson().items.length,'Как собрать итоговый ответ?')}
     <details class="result"><summary>Показать ответ</summary>${answer}</details>`);
+  $('#paper-shortcut').onclick = () => dialog.close();
   const result = $('.result');
   result.ontoggle = () => {
     result.querySelector('summary').textContent = result.open ? 'Скрыть ответ' : 'Показать ответ';

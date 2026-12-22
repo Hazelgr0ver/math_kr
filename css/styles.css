@@ -836,3 +836,64 @@ nav { gap:clamp(16px,2vw,30px) }
   .formula-grid article { padding:14px 0 0; border:0; border-top:1px solid var(--line); border-radius:0 }
   #guide .formula-grid p { font-size:14px }
 }
+
+/* Готовая запись для тетради */
+@media(min-width:761px) and (max-width:1260px) {
+  nav { gap:12px }
+  nav a { font-size:14px }
+  nav svg:not(.katex svg), .integral-sign, #favorites span { display:none }
+}
+@media(min-width:761px) and (max-width:960px) {
+  .top { height:auto; flex-wrap:wrap; gap:0; padding-top:10px }
+  nav { order:3; height:46px; width:100%; justify-content:space-between }
+}
+@media(max-width:620px) {
+  #solutions-link { grid-column:1/-1 }
+}
+@media(min-width:621px) and (max-width:680px) { nav svg:not(.katex svg) { display:none } }
+#notebook-page { max-width:920px; margin:0 auto 36px }
+.paper-tools { display:flex; align-items:center; gap:12px; margin:0 0 16px }
+.paper-tools select {
+  font:inherit; font-weight:550; color:var(--text); background:var(--surface);
+  min-width:0; height:48px; border:1px solid var(--border); border-radius:13px;
+  padding:0 12px; cursor:pointer; text-overflow:ellipsis
+}
+#paper-bank { flex:1 }
+#paper-number { min-width:95px }
+.paper { padding:clamp(20px,4vw,48px) }
+.paper small { color:var(--muted) }
+.paper h2 { margin:6px 0 14px }
+.paper p { margin:6px 0; color:var(--body) }
+.paper-question { margin:18px 0 24px; font-size:19px }
+.paper ol { margin:8px 0 22px; padding-left:26px }
+.paper li { overflow:visible; border-bottom:1px solid var(--line); padding:12px 0 12px 6px }
+.paper li::marker { color:var(--accent); font-weight:650 }
+.paper .katex-display { overflow-x:auto; padding:3px 0 }
+.paper .katex-display>.katex { text-align:left; white-space:normal; line-height:1.75 }
+.paper-answer { padding:16px 20px; border-radius:15px; background:var(--tint) }
+.paper-answer h3 { margin-bottom:8px; color:var(--accent) }
+#paper-practice { margin-top:16px }
+#paper-shortcut { margin-bottom:14px }
+@media(max-width:780px) {
+  .paper-tools { flex-wrap:wrap; gap:8px; justify-content:space-between }
+  #paper-bank { flex:0 0 100%; width:100% }
+  .paper-tools select,.paper-tools .secondary { font-size:14px; height:40px; padding:0 8px }
+  .paper-tools .secondary.square { width:36px }
+  .paper-tools .pager { gap:4px }
+  #paper-number { min-width:72px }
+  .paper { font-size:15px; padding:18px 14px }
+  .paper .katex { font-size:1.1em }
+  .paper-question { font-size:16px }
+  .paper-answer { padding:12px }
+  .paper ol { padding-left:20px }
+}
+@media print {
+  body:has(#notebook-page:not([hidden])) { background:white; color:black; --body:black; --accent:black; --muted:black; --line:#ccc }
+  body:has(#notebook-page:not([hidden])) :is(header,.hero,.paper-tools,#paper-practice) { display:none }
+  body:has(#notebook-page:not([hidden])) main.wrap { width:100%; max-width:none }
+  #notebook-page .paper { padding:0; border:none; box-shadow:none; background:white; font-size:12pt }
+  .paper li,.paper-answer,.paper-question { break-inside:avoid }
+  .paper li { padding-block:5px }
+  .paper-answer { border:1px solid; background:white }
+  .paper .katex-display { overflow:visible }
+}
