@@ -868,6 +868,10 @@ nav { gap:clamp(16px,2vw,30px) }
 .paper ol { margin:8px 0 22px; padding-left:26px }
 .paper li { overflow:visible; border-bottom:1px solid var(--line); padding:12px 0 12px 6px }
 .paper li::marker { color:var(--accent); font-weight:650 }
+.paper li .katex svg line { stroke:var(--bad); stroke-width:.085em; stroke-linecap:round }
+@media print {
+  .paper li .katex svg line { stroke:#852337 }
+}
 .paper .katex-display { overflow-x:auto; padding:3px 0 }
 .paper .katex-display>.katex { text-align:left; white-space:normal; line-height:1.75 }
 .paper-answer { padding:16px 20px; border-radius:15px; background:var(--tint) }

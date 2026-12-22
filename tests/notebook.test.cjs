@@ -15,7 +15,7 @@ for (const [bank,list] of Object.entries({
     assert.equal(Object.keys(NOTEBOOK[bank]).length,list.length);
     list.forEach((p,i) => {
       const rows = NOTEBOOK[bank][p.number ?? i+1];
-      assert.ok(rows.length>=2);
+      assert.ok(rows.length>=4);
       for (const row of rows) {
         assert.ok(row && !row.includes('?'));
         katex.renderToString(row,{throwOnError:true,displayMode:true});
